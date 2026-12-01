@@ -33,6 +33,7 @@ public static class VisaRum
         ("Stora rummet – mot britsarna", new Vector3(-1.2f, 2.1f, 1.6f), -125f),
         ("Stora rummet – mot ventilationen", new Vector3(-1.8f, 2.1f, -1.2f), 15f),
         ("Toalettrummet", new Vector3(1.4f, 2.1f, -1.2f), 90f),
+        ("Förrummet – mot ytterdörren", new Vector3(3.1f, 2.1f, 1.3f), 0f),
     };
 
     static VisaRum() => EditorApplication.playModeStateChanged += OnPlayMode;
@@ -42,12 +43,14 @@ public static class VisaRum
     [MenuItem(Menu + "Stora rummet – mot britsarna", false, 3)] static void S2() => Go(2);
     [MenuItem(Menu + "Stora rummet – mot ventilationen", false, 4)] static void S3() => Go(3);
     [MenuItem(Menu + "Toalettrummet", false, 5)] static void S4() => Go(4);
+    [MenuItem(Menu + "Förrummet – mot ytterdörren", false, 6)] static void S5() => Go(5);
 
     [MenuItem(Menu + "Förrummet", true)] static bool V0() => Check(0);
     [MenuItem(Menu + "Vid skyddsrumsdörren – insidan", true)] static bool V1() => Check(1);
     [MenuItem(Menu + "Stora rummet – mot britsarna", true)] static bool V2() => Check(2);
     [MenuItem(Menu + "Stora rummet – mot ventilationen", true)] static bool V3() => Check(3);
     [MenuItem(Menu + "Toalettrummet", true)] static bool V4() => Check(4);
+    [MenuItem(Menu + "Förrummet – mot ytterdörren", true)] static bool V5() => Check(5);
 
     [MenuItem(Menu + "Vanlig start (ingen startplats)", false, 20)]
     static void ResetStart()
@@ -101,6 +104,9 @@ public static class VisaRum
         foreach (var door in Object.FindObjectsByType<ShelterDoor>(FindObjectsSortMode.None))
         {
             var z = door.transform.Find("Spärrzoner"); if (z != null) z.gameObject.SetActive(false);
+            // Under utveckling: skyddsrummets teleportytor/-punkter på även om dörren inte öppnats
+            if (pos.x < 0.6f || pos.z < 0.7f)
+                foreach (var g in door.enableWhenOpen) if (g != null) g.SetActive(true);
         }
         var cc = rig.GetComponentInChildren<CharacterController>();
         if (cc != null) cc.enabled = false;
